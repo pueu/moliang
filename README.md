@@ -19,7 +19,7 @@
 
 「二月三十日邮局」在浏览器中绘制并导出 1200 × 1420 的 PNG。文字和署名不会上传，页面刷新前请保存成品。四张封面的来源见 [ASSET-SOURCES.md](ASSET-SOURCES.md)。
 
-在 Node.js 22.18 及以上版本可运行 `node --experimental-strip-types --test scripts/reading.test.mjs` 检查目录、段落链接与 Markdown 渲染。
+在 Node.js 22.18 及以上版本可运行 `node --experimental-strip-types --test scripts/reading.test.mjs` 检查目录、段落链接、Markdown 渲染和明信片换行。
 
 ## GitHub Pages
 

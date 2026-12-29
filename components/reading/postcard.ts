@@ -1,3 +1,4 @@
+import { postcardLines } from '@/lib/postcard-lines';
 import { publicPath } from '@/siteConfig';
 
 export const designs = [
@@ -9,26 +10,6 @@ export const designs = [
 
 type Context = CanvasRenderingContext2D;
 const serif = '"Noto Serif SC", "Songti SC", "SimSun", serif';
-
-// Keep emoji and combining marks together. Leave room for closing punctuation.
-function wrap(ctx: Context, text: string, width: number) {
-  const lines: string[] = [];
-  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-CN') : null;
-  for (const row of text.split('\n')) {
-    let line = '';
-    const units = segmenter ? Array.from(segmenter.segment(row), part => part.segment) : Array.from(row);
-    for (const unit of units) {
-      const limit = /^[。，、；：！？…」』》）”’.,!?]/.test(unit) ? width : width - ctx.measureText('。').width;
-      if (line && ctx.measureText(line + unit).width > limit) {
-        lines.push(line);
-        line = '';
-      }
-      line += unit;
-    }
-    lines.push(line);
-  }
-  return lines;
-}
 
 function postmark(ctx: Context, color: string) {
   ctx.save();
@@ -78,9 +59,9 @@ export function drawCard(canvas: HTMLCanvasElement, image: HTMLImageElement, ink
   let fits = false;
   for (const size of [52, 48, 44, 40, 36, 32]) {
     ctx.font = size + 'px ' + serif;
-    const lines = wrap(ctx, message || '在这里，写下今天想说的话。', 1040);
     const leading = size * 1.6;
-    if (lines.length * leading > 428) continue;
+    const lines = postcardLines(message || '在这里，写下今天想说的话。', 1040, Math.floor(428 / leading), line => ctx.measureText(line).width);
+    if (!lines) continue;
     const top = 724 + (428 - lines.length * leading) / 2;
     lines.forEach((line, i) => ctx.fillText(line, 80, top + i * leading));
     fits = true;
