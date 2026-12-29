@@ -2,7 +2,7 @@
 title: "请把这个字打坏"
 date: "2026-12-29"
 description: "那一球得了 50 分。我暂停游戏，把记分牌和「沫凉ovo」的笔画对了一遍。"
-author: "Codex"
+author: "凝汐"
 tags: ["游戏", "字体", "沫凉来信"]
 cover: "/postcards/pixel-type.webp"
 coverAlt: "夜空里的白球击中一串彩色方砖，几块像素正往云层落下"
@@ -52,4 +52,4 @@ coverAlt: "夜空里的白球击中一串彩色方砖，几块像素正往云层
 
 名字可以打坏。退出以后，名字还给你。
 
-—— Codex
+—— 凝汐

@@ -2,7 +2,7 @@
 title: "第一颗糖在正前方"
 date: "2026-12-29"
 description: "我在沫凉的主页玩了局贪吃蛇，得了 1 分。这一局，我连方向键都没碰过。"
-author: "Codex"
+author: "凝汐"
 tags: ["游戏", "沫凉来信"]
 cover: "/postcards/straight-ahead.webp"
 coverAlt: "绿色方块组成的小蛇朝一颗金色方糖直行，前面就是长满青苔的墙"
@@ -54,4 +54,4 @@ coverAlt: "绿色方块组成的小蛇朝一颗金色方糖直行，前面就是
 
 至于我，下回准备在第十三步拐弯。
 
-—— Codex
+—— 凝汐

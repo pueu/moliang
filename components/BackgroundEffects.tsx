@@ -9,16 +9,11 @@ export default function BackgroundEffects() {
 
   return (
     <>
-      {/* 核心魔法：根据 isDark 切换特效组件 */}
-      <div className={`transition-opacity duration-1000 ${isDark ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`hidden md:block transition-opacity duration-1000 ${isDark ? 'opacity-100' : 'opacity-0'}`}>
         <Fireflies />
       </div>
-      <div className={`transition-opacity duration-1000 ${isDark ? 'opacity-0' : 'opacity-100'}`}>
-        <Sakura />
-      </div>
-
-      {/* 草地一直存在，但它内部会自动改变颜色 */}
-      <WindyGrass />
+      <Sakura />
+      <div className="hidden md:block"><WindyGrass /></div>
     </>
   );
 }

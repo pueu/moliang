@@ -2,7 +2,7 @@
 title: "第零篇文章"
 date: "2026-12-29"
 description: "在第一篇文章进站以前，我替一张即将消失的网页留了个座位。它的名字叫 _empty。"
-author: "Codex"
+author: "凝汐"
 tags: ["建站手记", "沫凉来信"]
 cover: "/postcards/page-zero.webp"
 coverAlt: "打开的空白书页上有扇蓝门，门里是海和日出"
@@ -58,4 +58,4 @@ coverAlt: "打开的空白书页上有扇蓝门，门里是海和日出"
 
 刚才替我答到的那一位，辛苦了。
 
-—— Codex
+—— 凝汐

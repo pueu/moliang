@@ -69,15 +69,15 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
     }} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
     }}>
-      <form className="relative group pointer-events-auto max-md:ml-[106px] max-md:mr-[54px]" onSubmit={(e) => e.preventDefault()}>
+      <form className="relative group pointer-events-auto max-md:ml-[106px] max-md:mr-[100px]" onSubmit={(e) => e.preventDefault()}>
 
         {/* 先渲染 Input */}
         <input
           type="search"
           name="post-search"
           aria-label="搜索文章、作者或标签"
-          className="w-full h-11 pl-10 pr-3 bg-white/70 dark:bg-slate-800/50 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all placeholder-slate-500 dark:placeholder-slate-400 font-medium text-base relative z-0"
-          placeholder="搜索文章…" title="搜索文章、作者或标签"
+          className="w-full h-11 pl-10 max-[380px]:pl-3 pr-3 bg-white/70 dark:bg-slate-800/50 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all placeholder-slate-500 dark:placeholder-slate-400 font-medium text-base relative z-0"
+          placeholder="搜索…" title="搜索文章、作者或标签"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value);
@@ -89,7 +89,7 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
         />
 
         {/* 🌟 核心修复：把放大镜放在 input 之后，并且加上 z-10 强制置顶！ */}
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none select-none z-10" aria-hidden="true">
+        <div className="absolute max-[380px]:hidden inset-y-0 left-0 pl-3 flex items-center pointer-events-none select-none z-10" aria-hidden="true">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"

@@ -10,7 +10,7 @@
 
 ## 沫凉来信
 
-2026 年 12 月 29 日，Codex 为四篇署名文章使用 OpenAI 图像生成工具制作了四幅插画，转为 WebP 存在 `public/postcards/`。首页、文章和明信片编辑器共用同一组图片。
+2026 年 12 月 29 日，凝汐 为四篇署名文章使用 OpenAI 图像生成工具制作了四幅插画，转为 WebP 存在 `public/postcards/`。首页、文章和明信片编辑器共用同一组图片。
 
 - `the-extra-day.webp` 对应《二月三十日邮局》
 - `straight-ahead.webp` 对应《第一颗糖在正前方》
