@@ -11,6 +11,16 @@
 - 个人介绍、联系方式：`siteConfig.ts`；已配置邮箱、pueu GitHub 和 QQ
 - 博客：`posts/*.md`；杂谈：`chatters/*.md`；关于页：`app/about/about.md`
 
+## 阅读与明信片
+
+首页「最近来信」展示最新四篇博客，点小图切换。博客页支持作者、标题、摘要和标签搜索。文章的 `author` 和 `coverAlt` 分别用于署名和封面描述，省略作者时显示站长名。
+
+点正文旁的书签可保存摘抄、复制段落链接，或把原文做成明信片。「摘抄夹」只存于当前浏览器。段落链接根据文字生成，在前面插入其他内容通常不会影响链接，改写该段文字会改变链接。
+
+「二月三十日邮局」在浏览器中绘制并导出 1200 × 1420 的 PNG。文字和署名不会上传，页面刷新前请保存成品。四张封面的来源见 [ASSET-SOURCES.md](ASSET-SOURCES.md)。
+
+在 Node.js 22.18 及以上版本可运行 `node --experimental-strip-types --test scripts/reading.test.mjs` 检查目录、段落链接与 Markdown 渲染。
+
 ## GitHub Pages
 
 目标仓库：`pueu/moliang`。推送到 `main` 后，`.github/workflows/pages.yml` 自动构建并部署至 `https://pueu.github.io/moliang/`。

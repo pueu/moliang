@@ -1,15 +1,16 @@
 "use client";
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
 import { siteConfig } from '../siteConfig';
 import { useToast } from './ToastProvider';
 
 export default function ProfileCard({ postCount, chatterCount, photoCount }: { postCount: number, chatterCount: number, photoCount: number }) {
-  const router = useRouter();
   const { showToast } = useToast();
 
   const copyToClipboard = (text: string, label: string) => {
     if (!text) { showToast('联系方式稍后补充', 'info'); return; }
+    if (!navigator.clipboard) { showToast('无法自动复制，请手动复制', 'error'); return; }
     navigator.clipboard.writeText(text)
       .then(() => showToast(label + '已复制', 'success'))
       .catch(() => showToast('无法自动复制，请手动复制', 'error'));
@@ -17,39 +18,34 @@ export default function ProfileCard({ postCount, chatterCount, photoCount }: { p
 
   return (
     <div
-      onClick={() => router.push('/about')}
-      className="md:col-span-7 rounded-3xl bg-white/40 dark:bg-slate-800/50 backdrop-blur-md border border-white/40 dark:border-white/10 shadow-xl p-5 sm:p-6 md:p-8 flex flex-col justify-between transition-all duration-700 hover:scale-[1.01] cursor-pointer group relative overflow-hidden h-full min-h-[220px] md:min-h-[280px]"
+      className="md:col-span-7 rounded-3xl bg-white/40 dark:bg-slate-800/50 backdrop-blur-md border border-white/40 dark:border-white/10 shadow-xl p-4 sm:p-6 md:p-8 flex flex-col justify-between transition-all duration-700 hover:scale-[1.01] cursor-pointer group relative overflow-hidden h-full md:min-h-[240px]"
     >
-      <div className="flex items-start justify-between relative z-10">
+      <Link href="/about/" className="flex items-start justify-between relative z-10 rounded-lg">
         <div className="flex items-center gap-4 md:gap-6 w-full">
           <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl md:rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 p-1 shadow-lg flex-shrink-0 transition-transform duration-500 group-hover:rotate-3">
-            <img src={siteConfig.avatarUrl} alt="avatar" className="w-full h-full rounded-lg md:rounded-xl object-cover bg-white" />
+            <Image src={siteConfig.avatarUrl} width={96} height={96} alt="" className="w-full h-full rounded-lg md:rounded-xl object-cover bg-white" />
           </div>
           <div className="flex-1 min-w-0">
-            {/* 🌟 核心修复点：
-                1. 增加了 pb-1 (padding-bottom) 给字母降部留空间
-                2. 增加了 leading-snug 确保行高不至于太扁
-            */}
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-1 md:mb-2 pb-1 leading-snug tracking-wider transition-colors duration-700 truncate">
               {siteConfig.authorName}
             </h1>
-            <p className="text-base text-slate-700 dark:text-slate-300 font-medium leading-relaxed max-w-md transition-colors duration-700 line-clamp-2 md:line-clamp-none">
+            <p className="text-[.92rem] sm:text-base text-slate-700 dark:text-slate-300 font-medium leading-relaxed max-w-md transition-colors duration-700">
               {siteConfig.bio}
             </p>
           </div>
         </div>
-      </div>
+      </Link>
 
-      <div className="flex flex-col md:flex-row items-center md:items-end justify-between mt-6 md:mt-8 gap-5 md:gap-6 relative z-10">
-        <div className="flex gap-2 sm:gap-6 w-full md:w-auto justify-between sm:justify-around md:justify-start px-2 sm:px-0">
-          <StatItem count={postCount} label="博客文章" color="text-indigo-600 dark:text-indigo-400" />
+      <div className="flex flex-wrap items-center md:items-end justify-between mt-4 md:mt-8 gap-2 md:gap-6 relative z-10">
+        <div className="flex gap-3 sm:gap-6 max-[380px]:w-full justify-around items-center md:justify-start">
+          <Link href="/timeline/" className="rounded-lg"><StatItem count={postCount} label="博客文章" color="text-indigo-600 dark:text-indigo-400" /></Link>
           <div className="w-px h-8 md:h-10 bg-slate-300/50 dark:bg-slate-700 hidden md:block"></div>
-          <StatItem count={chatterCount} label="杂谈" color="text-purple-600 dark:text-purple-400" />
+          <Link href="/chatter/" className="rounded-lg"><StatItem count={chatterCount} label="杂谈" color="text-purple-600 dark:text-purple-400" /></Link>
           <div className="w-px h-8 md:h-10 bg-slate-300/50 dark:bg-slate-700 hidden md:block"></div>
           <StatItem count={photoCount} label="照片" color="text-pink-600 dark:text-pink-400" />
         </div>
 
-        <div className="flex gap-2 md:gap-3 flex-wrap justify-center md:justify-end w-full md:w-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex gap-1 sm:gap-3 flex-wrap justify-center md:justify-end max-[380px]:w-full">
           <SocialBtn type="github" url={siteConfig.social?.github} />
           <SocialBtn type="email" onClick={() => copyToClipboard(siteConfig.social?.email || '', '邮箱')} />
           <SocialBtn type="qq" onClick={() => copyToClipboard(siteConfig.social?.qq || '', 'QQ号')} />
@@ -61,9 +57,9 @@ export default function ProfileCard({ postCount, chatterCount, photoCount }: { p
 
 function StatItem({ count, label, color }: { count: number, label: string, color: string }) {
   return (
-    <div className="text-center group/stat px-2">
+    <div className="text-center group/stat md:px-2">
       <div className={`text-xl md:text-2xl font-black ${color} transition-transform group-hover/stat:scale-110`}>{count}</div>
-      <div className="text-[9px] md:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">{label}</div>
+      <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">{label}</div>
     </div>
   );
 }
@@ -83,12 +79,12 @@ function SocialBtn({ type, url, onClick }: { type: string, url?: string, onClick
 
   const content = (
     <div
-      onClick={onClick}
-      className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-white/50 dark:bg-slate-700/50 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white transition-all duration-300 border border-white/40 dark:border-white/10 shadow-sm"
+      className="w-10 h-10 rounded-xl bg-white/50 dark:bg-slate-700/50 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white transition-all duration-300 border border-white/40 dark:border-white/10 shadow-sm"
       title={type}
     >
       {getIcon()}
     </div>
   );
-  return url ? <a href={url} target="_blank" rel="noopener noreferrer">{content}</a> : content;
+  return url ? <a aria-label="GitHub" href={url} target="_blank" rel="noopener noreferrer">{content}</a> :
+    <button type="button" aria-label={type === 'email' ? '复制邮箱' : '复制 QQ 号'} onClick={onClick}>{content}</button>;
 }

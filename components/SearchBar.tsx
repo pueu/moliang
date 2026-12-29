@@ -4,14 +4,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 
-interface Post {
-  slug: string;
-  title?: string;
-  description?: string;
-  tags?: string[];
-  date?: string;
-  [key: string]: any;
-}
+import type { PostSummary as Post } from '@/lib/posts';
 
 const escapeRegExp = (string: string) => {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -56,27 +49,35 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
 
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
 
     return posts.filter(post => {
       const titleMatch = (post.title || '').toLowerCase().includes(query);
       const descMatch = (post.description || '').toLowerCase().includes(query);
       const tagMatch = (post.tags || []).some(tag => tag.toLowerCase().includes(query));
 
-      return titleMatch || descMatch || tagMatch;
+      return titleMatch || descMatch || tagMatch || post.author.toLowerCase().includes(query);
     });
   }, [searchQuery, posts]);
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto mb-10 z-[100]" ref={containerRef}>
-      <form className="relative group" onSubmit={(e) => e.preventDefault()}>
+    <div className="relative w-full md:max-w-[350px] min-w-0 z-50" ref={containerRef} onKeyDown={event => {
+      if (event.key === 'Escape') {
+        containerRef.current?.querySelector('input')?.focus({ preventScroll: true });
+        setIsOpen(false);
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+    }}>
+      <form className="relative group pointer-events-auto max-md:ml-[106px] max-md:mr-[54px]" onSubmit={(e) => e.preventDefault()}>
 
         {/* 先渲染 Input */}
         <input
           type="search"
-          aria-label="搜索博客标题、描述或标签"
-          className="w-full pl-14 pr-6 py-4 bg-white/50 dark:bg-slate-800/50 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-3xl shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all placeholder-slate-500 dark:placeholder-slate-400 font-medium text-lg relative z-0"
-          placeholder="搜寻标题、描述或标签..."
+          name="post-search"
+          aria-label="搜索文章、作者或标签"
+          className="w-full h-11 pl-10 pr-3 bg-white/70 dark:bg-slate-800/50 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all placeholder-slate-500 dark:placeholder-slate-400 font-medium text-base relative z-0"
+          placeholder="搜索文章…" title="搜索文章、作者或标签"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value);
@@ -88,7 +89,7 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
         />
 
         {/* 🌟 核心修复：把放大镜放在 input 之后，并且加上 z-10 强制置顶！ */}
-        <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none select-none z-10">
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none select-none z-10" aria-hidden="true">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -113,7 +114,7 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 right-0 mt-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-3xl border border-white/50 dark:border-slate-700/50 rounded-3xl shadow-2xl overflow-hidden max-h-[450px] overflow-y-auto z-20"
+            className="absolute top-full left-0 right-0 mt-4 pointer-events-auto md:-mx-[70px] bg-white/90 dark:bg-slate-900/90 backdrop-blur-3xl border border-white/50 dark:border-slate-700/50 rounded-3xl shadow-2xl overflow-hidden max-h-[min(450px,55dvh)] overflow-y-auto z-20"
           >
             {searchResults.length > 0 ? (
               <div className="flex flex-col py-3">
@@ -124,20 +125,20 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
                     onClick={() => setIsOpen(false)}
                     className="px-6 py-5 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/10 transition-colors group border-b border-slate-100/50 dark:border-slate-800/50 last:border-0 flex flex-col gap-2"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <h4 className="text-lg font-bold text-slate-800 dark:text-slate-200 transition-colors line-clamp-1">
-                        <Highlight text={post.title} query={searchQuery} />
+                    <div className="flex flex-wrap items-start justify-between gap-1">
+                      <h4 className="text-base font-bold text-slate-800 dark:text-slate-200 transition-colors">
+                        <Highlight text={post.title} query={searchQuery.trim()} />
                       </h4>
                       {post.date && (
                         <span className="text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-1 rounded-md shrink-0 mt-1">
-                          {post.date.split(' ')[0]}
+                          {post.author} · {post.date.slice(0, 10)}
                         </span>
                       )}
                     </div>
 
                     {post.description && (
                       <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                        <Highlight text={post.description} query={searchQuery} />
+                        <Highlight text={post.description} query={searchQuery.trim()} />
                       </p>
                     )}
 
@@ -148,7 +149,7 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
                             <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-0.5 opacity-60">
                               <line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line>
                             </svg>
-                            <Highlight text={tag} query={searchQuery} />
+                            <Highlight text={tag} query={searchQuery.trim()} />
                           </span>
                         ))}
                       </div>
@@ -164,7 +165,7 @@ export default function SearchBar({ posts = [] }: { posts: Post[] }) {
                   </svg>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400 font-medium">
-                  数据海中未发现关于 "<span className="text-indigo-500 font-bold">{searchQuery}</span>" 的踪迹
+                  没有找到与「<span className="text-indigo-500 font-bold break-all">{searchQuery}</span>」相关的文章
                 </p>
               </div>
             )}

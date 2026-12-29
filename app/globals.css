@@ -102,3 +102,10 @@ html { scroll-behavior: smooth; }
 [class*="text-[9px]"], [class*="text-[10px]"] { font-size: 12px; }
 .prose p { font-size: 16px; line-height: 1.95; }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+/* Keep the static export readable before JavaScript hydrates. */
+html.dark { color-scheme: dark; }
+@media (prefers-reduced-motion: no-preference) {
+  .page-transition { animation: page-in 340ms ease-out; }
+  @keyframes page-in { from { opacity: .72; transform: translateY(6px); } }
+}

@@ -5,13 +5,17 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, PanInfo } from 'framer-motion';
 import { siteConfig } from '../siteConfig';
+import { Menu } from 'lucide-react';
+import type { PostSummary } from '@/lib/posts';
+import SearchBar from './SearchBar';
 import ThemeToggleBlock from './ThemeToggleBlock';
 
-export default function Navbar() {
+export default function Navbar({ posts }: { posts?: PostSummary[] }) {
   const [showNav, setShowNav] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const reading = pathname === '/' || pathname.startsWith('/posts/') || pathname.startsWith('/timeline');
 
   // --- 🌟 物理引擎：菜单转动逻辑 ---
   const wheelRef = useRef<HTMLDivElement>(null);
@@ -19,7 +23,7 @@ export default function Navbar() {
   const smoothRotation = useSpring(rawRotation, { stiffness: 200, damping: 25 });
   const inverseRotation = useTransform(smoothRotation, (r) => -r);
 
-  const handlePan = (event: any, info: PanInfo) => {
+  const handlePan = (_event: PointerEvent, info: PanInfo) => {
     if (!wheelRef.current) return;
     const rect = wheelRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -41,13 +45,19 @@ export default function Navbar() {
   const [constraints, setConstraints] = useState({ top: 0, bottom: 0 });
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const resize = () => {
       const vh = window.innerHeight;
       setConstraints({
         top: -(vh / 2) + 80,
         bottom: (vh / 2) - 80
       });
-    }
+    };
+    const frame = requestAnimationFrame(resize);
+    window.addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+    };
   }, []);
 
   useEffect(() => {
@@ -83,14 +93,15 @@ export default function Navbar() {
   return (
     <>
       {/* PC端导航栏 */}
-      <header className={`hidden md:block w-full fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b ${showNav ? 'translate-y-0' : '-translate-y-full'} bg-white/40 dark:bg-slate-900/50 backdrop-blur-xl border-white/20 dark:border-white/5 shadow-sm`}>
-        <div className="w-[90%] max-w-6xl mx-auto h-16 flex items-center justify-between px-4 sm:px-[30px] box-border">
-          <Link href="/" className="text-xl font-black text-slate-800 dark:text-white tracking-tighter hover:text-indigo-600 dark:hover:text-indigo-400 transition-all duration-300">
+      <header className={`hidden md:block w-full fixed top-0 left-0 right-0 z-50 focus-within:translate-y-0 transition-transform duration-300 border-b ${showNav ? 'translate-y-0' : '-translate-y-full'} bg-white/40 dark:bg-slate-900/50 backdrop-blur-xl border-white/20 dark:border-white/5 shadow-sm`}>
+        <div className="w-[95%] lg:w-[90%] max-w-6xl mx-auto h-16 flex items-center justify-between gap-4 lg:gap-8 px-3 lg:px-[30px] box-border">
+          <Link href="/" className="shrink-0 text-xl font-black text-slate-800 dark:text-white tracking-tighter hover:text-indigo-600 dark:hover:text-indigo-400 transition-all duration-300">
             {siteConfig.navTitle || siteConfig.authorName}
             <span className="text-indigo-500 mx-1">{siteConfig.navSuffix || 'の'}</span>
             {siteConfig.navAfter || '个人主页'}
           </Link>
-          <nav className="flex items-center gap-6 text-sm font-bold">
+          {posts && <SearchBar posts={posts} />}
+          <nav className="flex shrink-0 items-center gap-4 lg:gap-6 text-sm font-bold">
             {/* PC端依然使用全量的 navLinks */}
             {navLinks.map((link) => {
               const isActive = pathname === link.href || pathname === `${link.href}/`;
@@ -108,7 +119,15 @@ export default function Navbar() {
 
       {/* 📱 手机端：可拖拽吸附的触发球 */}
       <div className="md:hidden">
-        <div className="fixed top-4 right-4 z-[60]"><ThemeToggleBlock /></div>
+        <div className={`${reading ? 'absolute' : 'fixed'} top-4 right-4 z-[60]`}><ThemeToggleBlock /></div>
+        {posts && <div className="absolute left-4 right-4 top-4 z-50 pointer-events-none"><SearchBar posts={posts} /></div>}
+        {reading ? (
+          <button type="button" aria-label="打开导航菜单" aria-expanded={isMobileMenuOpen}
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="absolute top-4 left-4 z-[60] grid place-items-center h-11 w-11 bg-white/75 dark:bg-slate-800/80 text-indigo-700 dark:text-indigo-200 shadow-sm rounded-xl border border-white/30">
+            <Menu aria-hidden size={22} />
+          </button>
+        ) : (
         <motion.button
           aria-label="打开导航菜单"
           drag="y"
@@ -129,6 +148,7 @@ export default function Navbar() {
             <div className="w-1.5 h-1.5 bg-white/90 rounded-full"></div>
           </div>
         </motion.button>
+        )}
 
         {/* 2. 居中展开的巨型全圆转轴 */}
         <AnimatePresence>

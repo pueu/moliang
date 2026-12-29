@@ -1,58 +1,43 @@
-"use client";
-import { createContext, useContext, useEffect, useState } from 'react';
+'use client';
 
-const ThemeContext = createContext({ isDark: true, toggleTheme: () => {} });
+import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from 'react';
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // 默认设为 true，这样在读取到配置前，如果是夜间模式就不会闪烁
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
+const ThemeContext = createContext({ isDark: false, toggleTheme: () => {} });
+let temporary: boolean | undefined;
+const event = 'moliang:theme';
 
-  useEffect(() => {
-    // 标记组件已挂载，避免 hydration 报错
-    setMounted(true);
-
-    // 从 localStorage 读取真实状态
-    const savedTheme = localStorage.getItem('blog-theme');
-    // 如果没有记录，默认给深色模式（流萤飞舞）
-    const isDarkMode = savedTheme === 'dark';
-    setIsDark(isDarkMode);
-
-    const root = document.documentElement;
-    if (isDarkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, []);
-
-  // 极其重要：监听 isDark 状态，只要它变了，立刻强制更新 html 标签，防止路由切换丢失
-  useEffect(() => {
-    if (!mounted) return;
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [isDark, mounted]);
-
-  const toggleTheme = () => {
-    const newDark = !isDark;
-    setIsDark(newDark);
-    localStorage.setItem('blog-theme', newDark ? 'dark' : 'light');
+function subscribe(update: () => void) {
+  window.addEventListener('storage', update);
+  window.addEventListener(event, update);
+  return () => {
+    window.removeEventListener('storage', update);
+    window.removeEventListener(event, update);
   };
+}
 
-  // 在客户端挂载完成前，为了防止闪屏，先隐藏内容
-  if (!mounted) {
-    return <div className="invisible">{children}</div>;
-  }
+function readTheme() {
+  if (temporary !== undefined) return temporary;
+  try { return localStorage.getItem('blog-theme') === 'dark'; }
+  catch { return false; }
+}
 
-  return (
-    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+function toggleTheme() {
+  const next = !readTheme();
+  try {
+    localStorage.setItem('blog-theme', next ? 'dark' : 'light');
+    temporary = undefined;
+  } catch { temporary = next; }
+  window.dispatchEvent(new Event(event));
+}
+
+// Keep the exported article and its fragment targets in place during hydration.
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const isDark = useSyncExternalStore(subscribe, readTheme, () => false);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  return <ThemeContext.Provider value={{ isDark, toggleTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);
