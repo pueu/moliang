@@ -15,11 +15,12 @@ export default function PostcardEditor({ draft, update, dismiss }: Props) {
   const design = designs.find(d => d.slug === slug) ?? designs[0];
   const [picture, setPicture] = useState<HTMLImageElement>();
   const [failed, setFailed] = useState(false);
-  const [fits, setFits] = useState(false);
+  const [fits, setFits] = useState<boolean | null>(null);
   const [message, setMessage] = useState('');
   const [attempt, setAttempt] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const ready = picture?.getAttribute('src') === design.url;
+  const notice = ready && fits === false && !failed ? '文字或换行太多，请精简后再保存。' : message;
 
   useEffect(() => {
     const image = new window.Image();
@@ -83,11 +84,12 @@ export default function PostcardEditor({ draft, update, dismiss }: Props) {
           <label>署名（选填）
             <input name="signature" autoComplete="off" value={signature} maxLength={18} placeholder="你的名字…" onChange={e => change({ signature: e.target.value })} />
           </label>
-          <p className={styles.hint}>只在浏览器里制作，不会上传或寄出。</p>
+          <p className={styles.hint} role="status">
+            {notice ? <strong>{notice}</strong> : '只在浏览器里制作，不会上传或寄出。'}
+          </p>
           <button type="button" className={styles.primary} disabled={!ready || !fits || failed || !text.trim()} onClick={download}>
             <Download size={17} aria-hidden /> 保存为 PNG
           </button>
-          <p className={styles.feedback} role="status">{ready && !fits && !failed ? '文字或换行太多，请精简后再保存。' : message}</p>
         </div>
       </div>
     </Sheet>
